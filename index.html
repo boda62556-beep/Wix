@@ -7,40 +7,486 @@
 <title>ميكس إسكندرية | نظام الإدارة</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-:root{--bg:#101116;--surface:#191b23;--card:#20232d;--accent:#ef4444;--text:#fff;--muted:#9ca3af;--border:rgba(255,255,255,.08)}
+:root{--bg:#101116;--surface:#191b23;--card:#20232d;--accent:#ef4444;--orange:#f59e0b;--text:#fff;--muted:#9ca3af;--border:rgba(255,255,255,.08);--green:#22c55e}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--text);padding-bottom:105px;overflow-x:hidden}
 button,input,select,textarea{font:inherit}
 .users-bg{background:radial-gradient(circle at 85% 12%,rgba(239,68,68,.24),transparent 42%),radial-gradient(circle at 12% 88%,rgba(245,158,11,.12),transparent 45%),linear-gradient(160deg,#1b141a 0%,#11131a 52%,#0c0d12 100%);position:relative}
 .users-bg::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(circle at 50% 35%,#000 35%,transparent 88%)}
-.auth-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
-.auth-box{width:100%;max-width:385px;position:relative;z-index:1;background:rgba(25,27,35,.92);backdrop-filter:blur(16px);border:1px solid rgba(239,68,68,.22);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-.auth-box h2{font-size:20px;margin:12px 0 6px}.auth-box p{color:var(--muted);font-size:12px;margin-bottom:18px;line-height:1.8}
-.auth-box input{width:100%;height:50px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:#fff;text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:12px;outline:none}
-.btn-primary{width:100%;height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:bold;cursor:pointer}
+.auth-screen{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.auth-screen.open{display:flex}
+.auth-box{width:100%;max-width:390px;position:relative;z-index:1;background:rgba(25,27,35,.95);backdrop-filter:blur(16px);border:1px solid rgba(239,68,68,.22);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.auth-box h2{font-size:20px;margin:12px 0 6px}
+.auth-box p{color:var(--muted);font-size:12px;margin-bottom:16px;line-height:1.8}
+.auth-box input{width:100%;height:50px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:#fff;text-align:center;font-size:22px;letter-spacing:7px;margin-bottom:12px;outline:none}
+.btn-primary{width:100%;height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:bold;cursor:pointer}
 .btn-secondary{height:40px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:#fff;cursor:pointer;font-size:12px}
+.btn-danger{height:36px;padding:0 10px;border:0;border-radius:9px;background:#991b1b;color:#fff;cursor:pointer;font-size:11px}
 .auth-err{color:#fca5a5;font-size:12px;margin-top:10px;min-height:18px;line-height:1.6}
 .topbar{position:sticky;top:0;z-index:50;padding:16px;display:flex;align-items:center;justify-content:space-between;background:rgba(16,17,22,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:center;gap:11px}.brand-logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ef4444,#991b1b);display:grid;place-items:center;font-size:21px}.brand strong{display:block;font-size:17px}.brand small{color:var(--muted);font-size:11px}.top-actions{display:flex;gap:8px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ef4444,#991b1b);display:grid;place-items:center;font-size:21px}
+.brand strong{display:block;font-size:17px}
+.brand small{color:var(--muted);font-size:11px}
+.top-actions{display:flex;gap:8px}
 .btn-icon{width:40px;height:40px;border:1px solid var(--border);background:var(--surface);color:white;border-radius:12px;cursor:pointer}
 .net-bar{margin:12px 15px 0;padding:10px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
-.net-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;background:#22c55e}.net-bar.offline .net-dot{background:#f59e0b}
+.net-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;background:var(--green)}
+.net-bar.offline .net-dot{background:var(--orange)}
 .sync-btn{background:var(--card);border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:9px;cursor:pointer;font-size:11px}
 .hero{margin:14px 15px 17px;padding:21px 18px;border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(239,68,68,.22),transparent 40%),linear-gradient(140deg,#29202a,#191b28 65%,#171923);border:1px solid rgba(255,255,255,.09)}
-.hero-tag{display:inline-block;background:rgba(239,68,68,.16);color:#ff8585;border:1px solid rgba(239,68,68,.25);padding:6px 11px;border-radius:30px;font-size:11px;margin-bottom:13px}.hero h1{font-size:24px;margin-bottom:8px}.hero p{color:#aeb3c0;font-size:12px;line-height:1.9}
-.kpi-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:19px}.kpi{background:rgba(0,0,0,.24);border:1px solid var(--border);padding:13px;border-radius:14px}.kpi small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.kpi strong{font-size:22px}
+.hero-tag{display:inline-block;background:rgba(239,68,68,.16);color:#ff8585;border:1px solid rgba(239,68,68,.25);padding:6px 11px;border-radius:30px;font-size:11px;margin-bottom:13px}
+.hero h1{font-size:24px;margin-bottom:8px}
+.hero p{color:#aeb3c0;font-size:12px;line-height:1.9}
+.kpi-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:19px}
+.kpi{background:rgba(0,0,0,.24);border:1px solid var(--border);padding:13px;border-radius:14px}
+.kpi small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.kpi strong{font-size:22px}
 .admin-bar,.cashier-bar{display:none;gap:10px;padding:0 15px 16px;flex-wrap:wrap}
+.admin-bar.show,.cashier-bar.show{display:flex}
 .admin-bar button{flex:1 1 150px;height:44px;border:0;border-radius:13px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
-.admin-bar button.out{background:#d97706}.admin-bar button.settings{background:#374151}
-.cashier-bar button{flex:1 1 220px;height:45px;border:0;border-radius:13px;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-weight:bold;cursor:pointer}
+.admin-bar button.out{background:#d97706}
+.admin-bar button.settings{background:#374151}
+.cashier-bar button{flex:1 1 190px;height:44px;border:0;border-radius:13px;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-weight:bold;cursor:pointer}
+.cashier-bar button.pull{background:linear-gradient(135deg,#0284c7,#0369a1)}
 .cashier-status{width:100%;font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 12px}
-.search-wrap{padding:0 15px;margin-bottom:20px;position:relative}.search-wrap i{position:absolute;right:30px;top:15px;color:var(--muted)}.search-wrap input{width:100%;height:48px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:white;padding:0 42px 0 15px;outline:none;font-size:13px}
-.row-section{margin:24px 0}.row-head{display:flex;align-items:center;justify-content:space-between;padding:0 16px 13px}.row-head h2{font-size:16px}.row-head span{color:var(--muted);font-size:11px}
-.rail{display:flex;gap:12px;overflow-x:auto;padding:0 15px 10px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.search-wrap{padding:0 15px;margin-bottom:20px;position:relative}
+.search-wrap i{position:absolute;right:30px;top:15px;color:var(--muted)}
+.search-wrap input{width:100%;height:48px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:white;padding:0 42px 0 15px;outline:none;font-size:13px}
+.row-section{margin:24px 0}
+.row-head{display:flex;align-items:center;justify-content:space-between;padding:0 16px 13px}
+.row-head h2{font-size:16px}
+.row-head span{color:var(--muted);font-size:11px}
+.rail{display:flex;gap:12px;overflow-x:auto;padding:0 15px 10px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
 .card{flex:0 0 235px;background:linear-gradient(145deg,#222531,#1a1d27);border:1px solid var(--border);border-radius:17px;padding:15px;display:flex;flex-direction:column;gap:12px;min-height:130px;cursor:pointer}
-.card-top{display:flex;justify-content:space-between;align-items:center}.pill{background:rgba(239,68,68,.14);color:#ff8585;padding:5px 10px;border-radius:30px;font-size:10px}.card-number{color:#777d8e;font-size:11px}.card-title{font-size:15px;font-weight:bold;line-height:1.6}.card-meta{color:var(--muted);font-size:11px;line-height:1.8}
-.empty,.error-box{margin:10px 15px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--muted);font-size:13px;line-height:1.9;text-align:center}.error-box{color:#fca5a5}.loading{padding:35px 15px;text-align:center;color:var(--muted)}.loading i{color:var(--accent);font-size:25px;margin-bottom:12px}
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.pill{background:rgba(239,68,68,.14);color:#ff8585;padding:5px 10px;border-radius:30px;font-size:10px}
+.card-number{color:#777d8e;font-size:11px}
+.card-title{font-size:15px;font-weight:bold;line-height:1.6}
+.card-meta{color:var(--muted);font-size:11px;line-height:1.8}
+.empty,.error-box{margin:10px 15px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--muted);font-size:13px;line-height:1.9;text-align:center}
+.error-box{color:#fca5a5}
+.loading{padding:35px 15px;text-align:center;color:var(--muted)}
+.loading i{color:var(--accent);font-size:25px;margin-bottom:12px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(23,25,34,.97);border-top:1px solid var(--border);padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
-.bottom-nav button{background:none;border:none;color:#858b9b;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 2px;cursor:pointer;font-size:10px}.bottom-nav button.active{color:#fff}.bottom-nav button.active i{color:var(--accent)}.bottom-nav button:disabled{opacity:.3;cursor:not-allowed}
-.modal-backdrop{display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.78);padding:14px;align-items:center;justify-content:center}
-.modal-card{width:100%;max-width:4
+.bottom-nav button{background:none;border:none;color:#858b9b;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 2px;cursor:pointer;font-size:10px}
+.bottom-nav button.active{color:#fff}
+.bottom-nav button.active i{color:var(--accent)}
+.bottom-nav button:disabled{opacity:.3;cursor:not-allowed}
+dialog{margin:auto;width:calc(100% - 26px);max-width:460px;max-height:85vh;background:var(--surface);color:white;border:1px solid var(--border);border-radius:20px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.modal-rows{display:flex;flex-direction:column;gap:9px;max-height:55vh;overflow:auto}
+.modal-row{display:flex;justify-content:space-between;gap:12px;padding:12px;background:var(--card);border-radius:12px;font-size:12px}
+.btn-close{width:100%;padding:12px;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:bold;cursor:pointer}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.8);padding:14px;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:500px;max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px}
+.modal-card label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+.modal-card input,.modal-card select,.modal-card textarea{width:100%;border-radius:11px;border:1px solid var(--border);background:var(--card);color:#fff;padding:10px 12px;outline:none}
+.modal-card input,.modal-card select{height:42px;padding:0 12px}
+.checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.checks label{display:flex;align-items:center;gap:6px;margin:0;color:#fff;font-size:12px}
+.checks input{width:auto;height:auto}
+.user-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-radius:12px;margin-top:8px;font-size:12px}
+.modal-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+@media(min-width:700px){.hero,.search-wrap,.row-section,.net-bar,.admin-bar,.cashier-bar{max-width:850px;margin-left:auto;margin-right:auto}.rail{flex-wrap:wrap}.card{flex:1 1 220px}}
+</style>
+</head>
+<body class="users-bg">
+<div class="auth-screen" id="authScreen">
+  <div class="auth-box">
+    <div class="brand-logo" style="margin:0 auto"><i class="fa-solid fa-lock"></i></div>
+    <h2>تسجيل الدخول</h2>
+    <p>PIN من 4 أرقام للمشاهدة أو الكاشير، أو 6 أرقام للإدارة والتعديل.</p>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••">
+    <button class="btn-primary" onclick="submitPin()">دخول</button>
+    <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="continueGuest()">متابعة كعرض فقط</button>
+    <div class="auth-err" id="authErr"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo"><i class="fa-solid fa-utensils"></i></div>
+    <div><strong>ميكس إسكندرية</strong><small id="viewSubtitle">نظام إدارة المشاريع</small></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-icon" onclick="refreshAll()" title="تحديث"><i class="fa-solid fa-rotate-right"></i></button>
+    <button class="btn-icon" onclick="openSheet()" title="Google Sheets"><i class="fa-solid fa-table"></i></button>
+    <button class="btn-icon" onclick="openAuth()" title="دخول PIN"><i class="fa-solid fa-key"></i></button>
+    <button class="btn-icon" onclick="openUsersGate()" title="إدارة اليوزرات"><i class="fa-solid fa-user-gear"></i></button>
+  </div>
+</header>
+
+<div class="net-bar" id="netBar">
+  <div><span class="net-dot"></span><span id="netStatus">متصل بالإنترنت</span></div>
+  <button class="sync-btn" onclick="syncQueue()">مزامنة الطابور (<span id="queueCount">0</span>)</button>
+</div>
+
+<section class="hero">
+  <span class="hero-tag"><i class="fa-solid fa-circle-check"></i> <span id="userBadge">عرض فقط</span></span>
+  <h1 id="heroTitle">الرئيسية</h1>
+  <p id="heroDesc">تابع مشاريعك ومخزونك وفريق العمل وتقفيل الكاشير من مكان واحد.</p>
+  <div class="kpi-strip">
+    <div class="kpi"><small>عدد التبويبات</small><strong id="kpiTabs">0</strong></div>
+    <div class="kpi"><small>إجمالي السجلات</small><strong id="kpiRows">0</strong></div>
+  </div>
+</section>
+
+<div class="admin-bar" id="adminBar">
+  <button onclick="openActionModal('stock')">إضافة / تحديث مخزن</button>
+  <button class="settings" onclick="openUsersModal()">إدارة اليوزرات</button>
+  <button class="out" onclick="logoutUser()">خروج</button>
+</div>
+
+<div class="cashier-bar" id="cashierBar">
+  <button onclick="openActionModal('cashier')">تسجيل تقفيل شيفت / سحب</button>
+  <button class="pull" onclick="pullShiftClosings()">ربط وسحب تقفيل الشيفتات</button>
+  <div class="cashier-status" id="cashierStatus">وضع الكاشير مفعّل — يتم حفظ العمليات في الطابور عند انقطاع الشبكة.</div>
+</div>
+
+<div class="search-wrap">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input id="searchInput" type="search" placeholder="ابحث عن صنف أو عامل أو فرع..." oninput="renderView()">
+</div>
+
+<main id="app"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i><p>جاري تحميل البيانات...</p></div></main>
+
+<dialog id="detailDialog">
+  <div class="modal-head"><strong id="dialogTitle">تفاصيل السجل</strong><button class="btn-icon" onclick="closeDetail()"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="modal-rows" id="dialogRows"></div>
+  <button class="btn-close" onclick="closeDetail()">إغلاق التفاصيل</button>
+</dialog>
+
+<div class="modal-backdrop" id="actionModal">
+  <div class="modal-card">
+    <div class="modal-head"><strong id="actionTitle">تسجيل حركة</strong><button class="btn-icon" onclick="closeActionModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <label for="actionBranch">الفرع</label>
+    <input id="actionBranch" type="text" placeholder="مثال: سموحة">
+    <label for="actionItem">الصنف / البيان</label>
+    <input id="actionItem" type="text" placeholder="مثال: تقفيل شيفت مسائي">
+    <label for="actionAmount">الكمية / القيمة</label>
+    <input id="actionAmount" type="text" placeholder="مثال: 1500">
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveActionToQueue()">حفظ في الطابور</button>
+      <button class="btn-secondary" onclick="closeActionModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="usersGateModal">
+  <div class="modal-card">
+    <div class="modal-head"><strong>كود التحكم في اليوزرات</strong><button class="btn-icon" onclick="closeUsersGate()"><i class="fa-solid fa-xmark"></i></button></div>
+    <label for="masterCodeInput">أدخل الكود الخاص (201123)</label>
+    <input id="masterCodeInput" type="password" inputmode="numeric" placeholder="••••••">
+    <div class="auth-err" id="masterErr"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="verifyMasterCode()">فتح إعدادات اليوزرات</button>
+      <button class="btn-secondary" onclick="closeUsersGate()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="usersModal">
+  <div class="modal-card">
+    <div class="modal-head"><strong>إدارة المستخدمين (JSON)</strong><button class="btn-icon" onclick="closeUsersModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <label for="newUserName">اسم المستخدم</label>
+    <input id="newUserName" type="text" placeholder="مثال: مشرف المخزن">
+    <label for="newUserPin">رمز PIN (4 أرقام مشاهدة/كاشير، 6 أرقام إدارة)</label>
+    <input id="newUserPin" type="text" inputmode="numeric" maxlength="6" placeholder="1234 أو 123456">
+    <label for="newUserRole">الدور</label>
+    <select id="newUserRole">
+      <option value="viewer">مشاهدة (viewer)</option>
+      <option value="cashier">كاشير (cashier)</option>
+      <option value="admin">إدارة (admin)</option>
+    </select>
+    <label>الأقسام المسموحة</label>
+    <div class="checks">
+      <label><input type="checkbox" class="sec-chk" value="home" checked> الرئيسية</label>
+      <label><input type="checkbox" class="sec-chk" value="stock"> المخزن</label>
+      <label><input type="checkbox" class="sec-chk" value="staff"> العمال</label>
+      <label><input type="checkbox" class="sec-chk" value="cashier"> الكاشير</label>
+      <label><input type="checkbox" class="sec-chk" value="queue"> الطابور</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="addOrUpdateUser()">حفظ المستخدم</button>
+      <button class="btn-secondary" onclick="exportUsersJson()">تصدير JSON</button>
+      <button class="btn-secondary" onclick="importUsersJson()">استيراد JSON</button>
+    </div>
+    <label for="usersJsonBox">محتوى JSON للتصدير / الاستيراد</label>
+    <textarea id="usersJsonBox" rows="4" placeholder='[{"name":"مدير","pin":"202601","role":"admin","sections":["home","stock","staff","cashier","queue"]}]'></textarea>
+    <div id="usersList"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="active" data-view="home" onclick="setView('home',this)"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
+  <button data-view="stock" onclick="setView('stock',this)"><i class="fa-solid fa-boxes-stacked"></i><span>المخزن</span></button>
+  <button data-view="staff" onclick="setView('staff',this)"><i class="fa-solid fa-users"></i><span>العمال</span></button>
+  <button data-view="cashier" onclick="setView('cashier',this)"><i class="fa-solid fa-cash-register"></i><span>الكاشير</span></button>
+  <button data-view="queue" onclick="setView('queue',this)"><i class="fa-solid fa-clock-rotate-left"></i><span>الطابور</span></button>
+</nav>
+
+<script>
+const SHEET_ID="1H_o-OLe_gzyUhUPuEZooHrtoMe9VRCXs_3m9Pqo2jrM";
+const SHEET_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+const QUEUE_KEY="mix_alex_queue_v1";
+const USERS_KEY="mix_alex_users_v1";
+const SESSION_KEY="mix_alex_session_v1";
+const MASTER_CODE="201123";
+const DEFAULT_USERS=[
+  {name:"مدير النظام",pin:"202601",role:"admin",sections:["home","stock","staff","cashier","queue"]},
+  {name:"مشرف المخزن",pin:"1001",role:"viewer",sections:["home","stock"]},
+  {name:"كاشير الفرع",pin:"2002",role:"cashier",sections:["home","cashier","queue"]}
+];
+const VIEWS={
+  home:{title:"الرئيسية",desc:"تابع جميع أقسام الإدارة من مكان واحد.",sheets:["المشاريع","المخزن","العمال","تقفيل الكاشير","سحب من السيستم"]},
+  stock:{title:"المخزن",desc:"متابعة الأصناف والكميات والخامات.",sheets:["المخزن"]},
+  staff:{title:"العمال",desc:"متابعة بيانات الموظفين والفروع.",sheets:["العمال"]},
+  cashier:{title:"الكاشير",desc:"متابعة تقفيل الشيفتات والسحب.",sheets:["تقفيل الكاشير","سحب من السيستم"]},
+  queue:{title:"الطابور",desc:"العمليات المحفوظة محلياً بانتظار المزامنة.",sheets:[]}
+};
+let currentView="home",loading=false,actionType="cashier";
+let renderedRows=[];
+const cache={};
+
+function getUsers(){
+  try{
+    const raw=localStorage.getItem(USERS_KEY);
+    if(!raw){localStorage.setItem(USERS_KEY,JSON.stringify(DEFAULT_USERS));return [...DEFAULT_USERS]}
+    const parsed=JSON.parse(raw);
+    return Array.isArray(parsed)&&parsed.length?parsed:[...DEFAULT_USERS];
+  }catch{return [...DEFAULT_USERS]}
+}
+function saveUsers(list){localStorage.setItem(USERS_KEY,JSON.stringify(list));renderUsersList()}
+function getSession(){
+  try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null")||{name:"عرض فقط",role:"guest",sections:["home","stock","staff","cashier","queue"]}}
+  catch{return {name:"عرض فقط",role:"guest",sections:["home","stock","staff","cashier","queue"]}}
+}
+function setSession(s){localStorage.setItem(SESSION_KEY,JSON.stringify(s));applyPermissions()}
+function logoutUser(){localStorage.removeItem(SESSION_KEY);applyPermissions();openAuth()}
+function applyPermissions(){
+  const s=getSession();
+  const isAdmin=s.role==="admin";
+  const isCashier=s.role==="cashier"||isAdmin;
+  document.getElementById("userBadge").textContent=`${s.name} (${s.role})`;
+  document.getElementById("adminBar").classList.toggle("show",isAdmin);
+  document.getElementById("cashierBar").classList.toggle("show",isCashier);
+  document.querySelectorAll(".bottom-nav button").forEach(btn=>{
+    const v=btn.dataset.view;
+    btn.disabled=!isAdmin&&Array.isArray(s.sections)&&!s.sections.includes(v);
+  });
+  if(!isAdmin&&s.sections&&!s.sections.includes(currentView)){
+    const fallback=s.sections[0]||"home";
+    setView(fallback,document.querySelector(`[data-view="${fallback}"]`));
+  }
+}
+function openAuth(){document.getElementById("authErr").textContent="";document.getElementById("pinInput").value="";document.getElementById("authScreen").classList.add("open")}
+function continueGuest(){setSession({name:"عرض فقط",role:"guest",sections:["home","stock","staff","cashier","queue"]});document.getElementById("authScreen").classList.remove("open")}
+function submitPin(){
+  const pin=document.getElementById("pinInput").value.trim();
+  if(!/^\d{4}$|^\d{6}$/.test(pin)){document.getElementById("authErr").textContent="أدخل PIN من 4 أرقام للمشاهدة/الكاشير أو 6 أرقام للإدارة.";return}
+  const found=getUsers().find(u=>String(u.pin)===pin);
+  if(!found){document.getElementById("authErr").textContent="رمز PIN غير مسجل.";return}
+  const role=pin.length===6?"admin":(found.role==="cashier"?"cashier":"viewer");
+  const sections=role==="admin"?["home","stock","staff","cashier","queue"]:(found.sections||["home"]);
+  setSession({name:found.name,role,sections});
+  document.getElementById("authScreen").classList.remove("open");
+}
+
+function openUsersGate(){document.getElementById("masterErr").textContent="";document.getElementById("masterCodeInput").value="";document.getElementById("usersGateModal").classList.add("open")}
+function closeUsersGate(){document.getElementById("usersGateModal").classList.remove("open")}
+function verifyMasterCode(){
+  if(document.getElementById("masterCodeInput").value.trim()!==MASTER_CODE){document.getElementById("masterErr").textContent="كود التحكم غير صحيح.";return}
+  closeUsersGate();
+  openUsersModal();
+}
+function openUsersModal(){renderUsersList();document.getElementById("usersModal").classList.add("open")}
+function closeUsersModal(){document.getElementById("usersModal").classList.remove("open")}
+function addOrUpdateUser(){
+  const name=document.getElementById("newUserName").value.trim();
+  const pin=document.getElementById("newUserPin").value.trim();
+  const chosenRole=document.getElementById("newUserRole").value;
+  if(!name||!/^\d{4}$|^\d{6}$/.test(pin))return;
+  let sections=[...document.querySelectorAll(".sec-chk:checked")].map(c=>c.value);
+  if(!sections.includes("home"))sections.unshift("home");
+  let role=chosenRole;
+  if(pin.length===6){role="admin";sections=["home","stock","staff","cashier","queue"]}
+  else if(role==="admin"){role="viewer"}
+  const list=getUsers().filter(u=>u.pin!==pin);
+  list.push({name,pin,role,sections});
+  saveUsers(list);
+  document.getElementById("newUserName").value="";
+  document.getElementById("newUserPin").value="";
+}
+function deleteUser(pin){saveUsers(getUsers().filter(u=>u.pin!==pin))}
+function exportUsersJson(){document.getElementById("usersJsonBox").value=JSON.stringify(getUsers(),null,2)}
+function importUsersJson(){
+  try{
+    const parsed=JSON.parse(document.getElementById("usersJsonBox").value);
+    if(!Array.isArray(parsed))return;
+    saveUsers(parsed);
+  }catch{}
+}
+function renderUsersList(){
+  const box=document.getElementById("usersList");
+  const list=getUsers();
+  box.innerHTML=list.map(u=>`<div class="user-item"><div><strong>${escapeHtml(u.name)}</strong><br><small>PIN: ${escapeHtml(u.pin)} • ${escapeHtml(u.role)} • ${(u.sections||[]).join(", ")}</small></div><button class="btn-danger" onclick="deleteUser('${escapeHtml(u.pin)}')">حذف</button></div>`).join("");
+}
+
+function getQueue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||"[]")}catch{return[]}}
+function setQueue(list){localStorage.setItem(QUEUE_KEY,JSON.stringify(list));updateQueueBadge()}
+function updateQueueBadge(){document.getElementById("queueCount").textContent=getQueue().length}
+function openActionModal(type){actionType=type;document.getElementById("actionTitle").textContent=type==="stock"?"إضافة / تحديث مخزن":"تسجيل تقفيل شيفت / سحب";document.getElementById("actionModal").classList.add("open")}
+function closeActionModal(){document.getElementById("actionModal").classList.remove("open")}
+function saveActionToQueue(){
+  const branch=document.getElementById("actionBranch").value.trim();
+  const item=document.getElementById("actionItem").value.trim();
+  const amount=document.getElementById("actionAmount").value.trim();
+  if(!branch||!item)return;
+  const list=getQueue();
+  list.unshift({id:Date.now(),type:actionType,branch,item,amount,time:new Date().toLocaleString("ar-EG")});
+  setQueue(list);
+  document.getElementById("actionBranch").value="";document.getElementById("actionItem").value="";document.getElementById("actionAmount").value="";
+  closeActionModal();
+  if(currentView==="queue")renderView();
+}
+function syncQueue(){
+  const list=getQueue();
+  if(!list.length)return;
+  if(!navigator.onLine){document.getElementById("cashierStatus").textContent="أنت أوفلاين؛ العمليات محفوظة في الطابور.";return}
+  document.getElementById("cashierStatus").textContent=`يوجد ${list.length} عملية في الطابور المحلي (اربط Google Apps Script لترحيلها ثم امسحها بعد التأكيد).`;
+}
+async function pullShiftClosings(){
+  document.getElementById("cashierStatus").textContent="جاري سحب تقفيل الشيفتات من Google Sheets...";
+  cache["تقفيل الكاشير"]=null;
+  await loadViewData("cashier",true);
+  if(currentView==="cashier")renderView();
+  document.getElementById("cashierStatus").textContent="تم تحديث تقفيل الشيفتات من الشيت.";
+}
+
+function updateNetUI(){
+  const online=navigator.onLine;
+  document.getElementById("netBar").classList.toggle("offline",!online);
+  document.getElementById("netStatus").textContent=online?"متصل بالإنترنت":"وضع أوفلاين (كاش محلي)";
+}
+function openSheet(){window.open(SHEET_URL,"_blank","noopener")}
+function closeDetail(){document.getElementById("detailDialog").close()}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+async function fetchSheetRows(sheetName){
+  const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+  const res=await fetch(url);
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const txt=await res.text();
+  const s=txt.indexOf("{"),e=txt.lastIndexOf("}");
+  if(s===-1||e===-1)throw new Error("Invalid response");
+  const data=JSON.parse(txt.slice(s,e+1));
+  if(data.status==="error")throw new Error("Google Sheets error");
+  const cols=(data.table.cols||[]).map((c,i)=>(c.label||`عمود ${i+1}`).trim());
+  const rows=(data.table.rows||[]).map((r,idx)=>{
+    const obj={_row:idx+1};
+    (r.c||[]).forEach((cell,i)=>{obj[cols[i]||`عمود ${i+1}`]=String(cell?(cell.f??cell.v??""):"").trim()});
+    return obj;
+  }).filter(item=>Object.entries(item).some(([k,v])=>k!=="_row"&&v!==""));
+  return{cols,rows};
+}
+async function loadViewData(viewKey,force=false){
+  const sheets=VIEWS[viewKey].sheets;
+  await Promise.all(sheets.map(async name=>{
+    if(!force&&cache[name]?.ok)return;
+    try{cache[name]={ok:true,...(await fetchSheetRows(name))}}
+    catch(err){cache[name]={ok:false,error:err.message,rows:[],cols:[]}}
+  }));
+}
+function pickTitle(sheetName,row){
+  if(sheetName==="المخزن")return row["الصنف"]||row["كود"]||`صنف #${row._row}`;
+  if(sheetName==="العمال")return row["الاسم"]||`عامل #${row._row}`;
+  if(sheetName==="المشاريع")return row["اسم المشروع"]||`مشروع #${row._row}`;
+  if(sheetName==="تقفيل الكاشير")return `${row["التاريخ"]||"تقفيل"} — ${row["الشيفت"]||""}`;
+  if(sheetName==="سحب من السيستم")return `${row["التاريخ"]||"سحب"} — ${row["الفرع"]||""}`;
+  const first=Object.entries(row).find(([k,v])=>k!=="_row"&&v);
+  return first?first[1]:`سجل #${row._row}`;
+}
+function pickMeta(row){
+  const pairs=[];
+  for(const [k,v]of Object.entries(row)){if(k==="_row"||!v)continue;pairs.push(`${k}: ${v}`);if(pairs.length===3)break}
+  return pairs.join(" • ")||"بدون تفاصيل إضافية";
+}
+function showDetail(sheetName,row){
+  document.getElementById("dialogTitle").textContent=`${sheetName} — ${pickTitle(sheetName,row)}`;
+  const entries=Object.entries(row).filter(([k,v])=>k!=="_row"&&v!=="");
+  document.getElementById("dialogRows").innerHTML=entries.length?entries.map(([k,v])=>`<div class="modal-row"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join(""):`<div class="empty">لا توجد بيانات مسجلة.</div>`;
+  document.getElementById("detailDialog").showModal();
+}
+function openRowByIndex(idx){
+  const item=renderedRows[idx];
+  if(item)showDetail(item.sheetName,item.row);
+}
+
+function renderView(){
+  const cfg=VIEWS[currentView];
+  const q=document.getElementById("searchInput").value.trim().toLowerCase();
+  document.getElementById("heroTitle").textContent=cfg.title;
+  document.getElementById("heroDesc").textContent=cfg.desc;
+  document.getElementById("viewSubtitle").textContent=`ميكس إسكندرية • ${cfg.title}`;
+  const app=document.getElementById("app");
+  renderedRows=[];
+  if(currentView==="queue"){
+    const list=getQueue().filter(i=>!q||`${i.branch} ${i.item} ${i.amount}`.toLowerCase().includes(q));
+    document.getElementById("kpiTabs").textContent=1;document.getElementById("kpiRows").textContent=list.length;
+    app.innerHTML=list.length?`<section class="row-section"><div class="row-head"><h2>الطابور المحلي</h2><span>${list.length} عملية</span></div><div class="rail">${list.map((i,idx)=>`<article class="card"><div class="card-top"><span class="pill">${escapeHtml(i.type)}</span><span class="card-number">#${idx+1}</span></div><div class="card-title">${escapeHtml(i.item)}</div><div class="card-meta">${escapeHtml(i.branch)} • ${escapeHtml(i.amount||"-")} • ${escapeHtml(i.time)}</div></article>`).join("")}</div></section>`:`<div class="empty">لا توجد عمليات في الطابور حالياً.</div>`;
+    return;
+  }
+  let totalShown=0,sections="";
+  cfg.sheets.forEach(sheetName=>{
+    const entry=cache[sheetName];
+    if(!entry)return;
+    if(!entry.ok){
+      sections+=`<section class="row-section"><div class="row-head"><h2>${escapeHtml(sheetName)}</h2><span>خطأ</span></div><div class="error-box">تعذر تحميل هذا التبويب.</div></section>`;
+      return;
+    }
+    const filtered=entry.rows.filter(r=>!q||Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
+    totalShown+=filtered.length;
+    if(!filtered.length){sections+=`<section class="row-section"><div class="row-head"><h2>${escapeHtml(sheetName)}</h2><span>0 سجل</span></div><div class="empty">لا توجد نتائج مطابقة.</div></section>`;return}
+    const cards=filtered.slice(0,100).map((r,idx)=>{
+      const rowIndex=renderedRows.push({sheetName,row:r})-1;
+      const badge=r["القسم"]||r["الفرع"]||r["الحالة"]||sheetName;
+      return `<article class="card" onclick="openRowByIndex(${rowIndex})"><div class="card-top"><span class="pill">${escapeHtml(badge)}</span><span class="card-number">#${idx+1}</span></div><div class="card-title">${escapeHtml(pickTitle(sheetName,r))}</div><div class="card-meta">${escapeHtml(pickMeta(r))}</div></article>`;
+    }).join("");
+    sections+=`<section class="row-section"><div class="row-head"><h2>${escapeHtml(sheetName)}</h2><span>${filtered.length} سجل</span></div><div class="rail">${cards}</div></section>`;
+  });
+  document.getElementById("kpiTabs").textContent=cfg.sheets.length;
+  document.getElementById("kpiRows").textContent=totalShown;
+  app.innerHTML=sections;
+}
+async function setView(viewKey,btn){
+  if(!VIEWS[viewKey]||loading)return;
+  currentView=viewKey;
+  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  document.getElementById("searchInput").value="";
+  if(viewKey==="queue"){renderView();return}
+  loading=true;
+  document.getElementById("app").innerHTML=`<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i><p>جاري التحميل...</p></div>`;
+  try{await loadViewData(viewKey);renderView()}finally{loading=false}
+}
+async function refreshAll(){
+  if(loading)return;
+  if(currentView==="queue"){renderView();return}
+  loading=true;
+  try{await loadViewData(currentView,true);renderView()}finally{loading=false}
+}
+
+window.addEventListener("online",updateNetUI);
+window.addEventListener("offline",updateNetUI);
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
+}
+updateNetUI();updateQueueBadge();applyPermissions();
+setView("home",document.querySelector('[data-view="home"]'));
+</script>
+</body>
+</html>
